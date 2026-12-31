@@ -183,14 +183,21 @@ def _read_key() -> str:
 
 
 def _printable(text: str) -> str:
-    """Drop C0/C1 control, Unicode format (Cf), and surrogate (Cs) characters."""
+    """Drop C0/C1 control, Unicode format (Cf), and surrogate (Cs) characters.
+
+    ZWNJ (U+200C) and ZWJ (U+200D) are preserved so scripts that need joiners
+    in normal words remain readable, matching ``leo/tui/safety.py``.
+    """
     return "".join(
         char
         for char in str(text)
         if ord(char) >= 0x20
         and ord(char) != 0x7F
         and not 0x80 <= ord(char) <= 0x9F
-        and unicodedata.category(char) not in ("Cf", "Cs")
+        and (
+            char in ("\u200c", "\u200d")
+            or unicodedata.category(char) not in ("Cf", "Cs")
+        )
     )
 
 
