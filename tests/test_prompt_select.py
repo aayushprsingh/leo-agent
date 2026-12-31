@@ -226,3 +226,15 @@ def test_long_list_is_windowed_and_wraps(monkeypatch, capsys):
     out = capsys.readouterr().out
     assert "opt-39" in out
     assert "opt-0" not in out.split("Pick:")[-1]
+
+
+def test_format_and_surrogate_characters_are_stripped_from_display(monkeypatch, capsys):
+    raw = "model\u202e\u2066\u200b\ufeff\udc9b-1"
+    monkeypatch.setattr(prompt, "interactive", lambda: True)
+    monkeypatch.setattr(prompt, "_read_key", iter(["enter"]).__next__)
+    chosen = prompt.select("Pick\u202e", (raw,), raw)
+    assert chosen == raw
+    out = capsys.readouterr().out
+    assert "model-1" in out
+    for ch in ("\u202e", "\u2066", "\u200b", "\ufeff", "\udc9b"):
+        assert ch not in out
