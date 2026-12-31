@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import os
 import sys
+import unicodedata
 from collections.abc import Sequence
 
 _MAX_VISIBLE = 12
@@ -182,11 +183,14 @@ def _read_key() -> str:
 
 
 def _printable(text: str) -> str:
-    """Drop C0/C1 control characters so provider text cannot drive the terminal."""
+    """Drop C0/C1 control, Unicode format (Cf), and surrogate (Cs) characters."""
     return "".join(
         char
         for char in str(text)
-        if ord(char) >= 0x20 and ord(char) != 0x7F and not 0x80 <= ord(char) <= 0x9F
+        if ord(char) >= 0x20
+        and ord(char) != 0x7F
+        and not 0x80 <= ord(char) <= 0x9F
+        and unicodedata.category(char) not in ("Cf", "Cs")
     )
 
 
